@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#030403">
 <style>html,body{margin:0;padding:0;height:100%;background:#030403;overflow:hidden}[hidden]{display:none!important}*,*::before,*::after{box-sizing:border-box}
 </style>
 </head>
@@ -324,6 +324,68 @@ body.cine #bars i{height:11vh}
 .lkSides span.on{color:#1a1208;background:var(--lamp);border-color:var(--lamp);transform:translate(-50%,0) scale(1.06)}
 #lkBack{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));min-width:0;padding:8px 14px;font-size:14px}
 @media (max-height:520px) and (orientation:landscape){.lkTop{top:8px}.lkTop h1{font-size:22px}.lkSides span{font-size:10px;padding:7px 12px}}
+
+/* ---------- mobile HUD v3: contextual buttons, PUBG-style run, compact objective + inventory ---------- */
+:root{--bs:1;--bo:.8}
+#grain{z-index:0}
+#hud{align-items:flex-start}
+#obj{gap:5px;padding:9px 12px 10px;min-width:210px;max-width:min(300px,40vw);background:rgba(12,13,12,.58);border:1px solid rgba(230,224,209,.14);border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.objTop{display:flex;align-items:center;gap:7px}
+.objTop svg{width:14px;height:14px;color:var(--lamp);flex:none}
+.objTop .lbl{font:600 10px/1 system-ui,sans-serif;letter-spacing:.16em;flex:1}
+#objCnt{font:600 12px/1 system-ui,sans-serif;color:var(--lamp);font-variant-numeric:tabular-nums}
+#objText{font-size:15px;line-height:1.2}
+#slots{display:flex;gap:6px;justify-content:flex-start;flex-wrap:nowrap;margin-top:2px;padding-top:7px;border-top:1px solid rgba(230,224,209,.1)}
+.slot{display:flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid rgba(230,224,209,.14);border-radius:8px;color:var(--ash);transition:background .3s,color .3s}
+.slot svg{width:15px;height:15px;flex:none}
+.slot .lbl{font:500 11px/1 system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:inherit}
+.slot.on{color:#1a1208;background:var(--lamp);border-color:var(--lamp)}
+#stam{width:100%;height:2px;margin-top:1px;border-radius:2px;overflow:hidden}
+#inv{gap:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4}
+.islot{position:relative;width:56px;height:56px;padding:0;border-radius:12px;align-items:center;justify-content:center;gap:3px;background:rgba(12,13,12,.62);border:1px solid rgba(230,224,209,.16);color:var(--bone);font:600 10px/1 system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:transform .08s,border-color .15s}
+.islot:active{transform:scale(.92)}
+.islot b{position:absolute;left:6px;top:5px;font:600 9px/1 system-ui,sans-serif;color:var(--ash)}
+.islot .ic svg{width:24px;height:24px;display:block}
+.islot .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.islot .bar{width:30px;height:3px;border-radius:2px;background:rgba(230,224,209,.18)}
+.islot .bar i{border-radius:2px}
+.islot .pct{font-variant-numeric:tabular-nums;color:var(--ash)}
+.islot .pct:empty{display:none}
+.islot.low .bar i{background:#d9584f}.islot.low .pct{color:#d9584f}
+.islot[data-t=""]::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(230,224,209,.14)}
+.islot.sel{border-color:var(--lamp);box-shadow:0 0 0 1px var(--lamp) inset,0 0 14px rgba(233,178,90,.18)}
+.islot.hint{animation:hudHint 1.1s ease-in-out infinite}
+@keyframes hudHint{50%{border-color:var(--lamp);box-shadow:0 0 0 4px rgba(233,178,90,.3)}}
+.mbtn,#sprint,#viewBtn,#useBtn,#runLock{z-index:4}
+.mbtn,#sprint,#viewBtn{opacity:var(--bo);scale:var(--bs)}
+#useBtn{scale:var(--bs)}
+#joyBase{opacity:var(--bo)}#joyBase.off{opacity:0}
+.mbtn .lbl,#viewBtn .lbl,#sprint .lbl{display:none}
+.mbtn{width:56px;height:56px}
+#useBtn{right:max(20px,env(safe-area-inset-right,0px) + 12px);bottom:max(20px,env(safe-area-inset-bottom,0px) + 12px);width:80px;height:80px}
+#useBtn .nm{left:auto;right:0;transform:none}
+#lightBtn{right:calc(max(20px,env(safe-area-inset-right,0px) + 12px) + 100px);bottom:calc(max(20px,env(safe-area-inset-bottom,0px) + 12px) + 12px)}
+#throwBtn{right:calc(max(20px,env(safe-area-inset-right,0px) + 12px) + 100px);bottom:calc(max(20px,env(safe-area-inset-bottom,0px) + 12px) + 82px)}
+#reloadBtn{right:calc(max(20px,env(safe-area-inset-right,0px) + 12px) + 12px);bottom:calc(max(20px,env(safe-area-inset-bottom,0px) + 12px) + 128px);color:var(--lamp);border-color:rgba(233,178,90,.55);animation:hudHint 1.1s ease-in-out infinite}
+#sprint{right:calc(max(20px,env(safe-area-inset-right,0px) + 12px) + 172px);bottom:calc(max(20px,env(safe-area-inset-bottom,0px) + 12px) + 8px);width:64px;height:64px}
+#sprint svg{width:26px;height:26px}
+#lightBtn.lit{color:var(--lamp);border-color:rgba(233,178,90,.55);box-shadow:0 0 16px rgba(233,178,90,.2)}
+#runLock{position:fixed;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;display:grid;place-items:center;color:var(--bone);background:rgba(8,9,8,.45);border:1.5px dashed rgba(230,224,209,.4);pointer-events:none;opacity:var(--bo);transition:background .12s,border-color .12s,transform .12s,color .12s}
+#runLock>svg{width:24px;height:24px}
+#runLock .lk{position:absolute;right:-5px;top:-5px;width:19px;height:19px;border-radius:50%;background:#111;border:1px solid rgba(230,224,209,.3);display:grid;place-items:center;color:var(--bone)}
+#runLock .lk svg{width:11px;height:11px}
+#runLock::before{content:"";position:absolute;left:50%;top:calc(100% + 4px);width:2px;height:34px;margin-left:-1px;background:linear-gradient(rgba(230,224,209,.35),transparent)}
+#runLock .rlT{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 10px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--bone);background:rgba(8,9,8,.7);padding:4px 8px;border-radius:7px}
+#runLock .rlT:empty{display:none}
+#runLock.arm{background:rgba(233,178,90,.3);border:1.5px solid var(--lamp);color:var(--lamp);transform:scale(1.18)}
+#runLock.locked{background:var(--lamp);color:#1a1208;border:1.5px solid var(--lamp);opacity:1}
+#runLock.locked::before{display:none}
+body.chase #runLock:not(.locked):not(.arm){border-color:#d9584f;animation:chasePulse .9s ease-in-out infinite}
+@keyframes chasePulse{50%{box-shadow:0 0 0 9px rgba(179,36,29,.28)}}
+#joyBase.auto{border:1.5px solid var(--lamp);opacity:1}
+body.chase #joyBase:not(.auto){border-color:rgba(217,88,79,.65)}
+@media (pointer:coarse){#obj{min-width:0;max-width:44vw;padding:7px 10px 8px}.slot .lbl{display:none}.slot{padding:4px 8px}#objText{font-size:14px}.islot{width:52px;height:52px}.islot b{display:none}}
+@media (pointer:fine){.islot{cursor:pointer}}
 </style>
 
 <div id="game"></div>
@@ -341,29 +403,30 @@ body.cine #bars i{height:11vh}
 <div id="hud" hidden>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="pointer-events:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   <div id="obj">
-    <span class="lbl">Objective</span>
+    <div class="objTop"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></g><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg><span class="lbl">Objective</span><b id="objCnt">0/3</b></div>
     <span id="objText"><span id="arrow">▲</span><span id="objLabel">—</span></span>
+    <div id="slots">
+      <span class="slot" id="s-can"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 21V8l4-5h9a2 2 0 0 1 2 2v16z"/><path d="M9 3v5H5"/><path d="M10 12l5 5M15 12l-5 5"/></g></svg><span class="lbl">Fuel can</span></span>
+      <span class="slot" id="s-fuse"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="7" y="4" width="10" height="16" rx="3"/><path d="M12 1.5V4M12 20v2.5M10 10h4M10 14h4"/></g></svg><span class="lbl">Fuse</span></span>
+      <span class="slot" id="s-key"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M15.5 7.5l2.5 2.5M13.5 9.5l2 2"/></g></svg><span class="lbl">Gate key</span></span>
+    </div>
     <div id="stam"><i id="stamFill"></i></div>
-  </div>
-  <div id="slots">
-    <span class="slot" id="s-can">Fuel can</span>
-    <span class="slot" id="s-fuse">Fuse</span>
-    <span class="slot" id="s-key">Gate key</span>
   </div>
 </div>
 
 <div id="inv" hidden>
-  <div class="islot" id="slot0" data-i="0"><b>1</b><span class="nm">Flashlight</span><span class="bar"><i></i></span></div>
-  <div class="islot" id="slot1" data-i="1"><b>2</b><span class="nm">Empty</span><span class="bar" hidden><i></i></span></div>
-  <div class="islot" id="slot2" data-i="2"><b>3</b><span class="nm">Empty</span><span class="bar" hidden><i></i></span></div>
+  <div class="islot" id="slot0" data-i="0" role="button"><b>1</b><span class="ic"></span><span class="bar"><i></i></span><span class="pct"></span><span class="nm">Flashlight</span></div>
+  <div class="islot" id="slot1" data-i="1" role="button"><b>2</b><span class="ic"></span><span class="bar" hidden><i></i></span><span class="pct"></span><span class="nm">Empty</span></div>
+  <div class="islot" id="slot2" data-i="2" role="button"><b>3</b><span class="ic"></span><span class="bar" hidden><i></i></span><span class="pct"></span><span class="nm">Empty</span></div>
 </div>
 <div id="tip" hidden>F flashlight · G throw (a lit flashlight lures him away) · R new battery · 1/2/3 slots · batteries lie around the park</div>
-<button id="lightBtn" class="mbtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h9l3-3h3v12h-3l-3-3H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M20.5 8.5l2-1.5M20.5 15.5l2 1.5M21 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl">Light</span></button><button id="throwBtn" class="mbtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c3-8 8-12 15-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2.5"/><path d="M14 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Throw</span></button><button id="reloadBtn" class="mbtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 12h6M11 9v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">Battery</span></button>
+<button id="lightBtn" class="mbtn" hidden aria-label="Flashlight"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10v4l-3 4v9a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-9L7 7z"/><path d="M7 7h10M12 13v2"/></g></svg><span class="lbl">Light</span></button><button id="throwBtn" class="mbtn" hidden aria-label="Throw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c3-8 8-12 15-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2.5"/><path d="M14 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Throw</span></button><button id="reloadBtn" class="mbtn" hidden aria-label="New battery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 12h6M11 9v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">Battery</span></button>
 <div id="touch" hidden></div>
 <div id="look" hidden></div>
 <div id="joyBase" hidden></div>
 <button id="useBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5.5a1.5 1.5 0 0 1 3 0V12M17 11.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.8L8 14.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Take</span><span class="nm"></span></button>
 <div id="joy" hidden><div id="knob"></div></div>
+<div id="runLock" hidden aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2" fill="currentColor"/><path d="M8 21l3-6 3 2v4M6 12l3-4h5l2 4 3 1M11 15l2-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lk"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></svg></span><span class="rlT"></span></div>
 <button id="sprint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2" fill="currentColor"/><path d="M8 21l3-6 3 2v4M6 12l3-4h5l2 4 3 1M11 15l2-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Run</span></button>
 <button id="viewBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span class="lbl">View</span></button>
 <div id="rotate" hidden role="alert"><div class="rotIco" aria-hidden="true"><svg viewBox="0 0 120 120"><path class="rotArr" d="M92 30a44 44 0 0 1 4 52" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path class="rotArr" d="M88 76l8 8 6-10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="rotPhone"><rect x="40" y="22" width="40" height="76" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><path d="M55 90h10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g></svg></div><p id="rotTxt">Turn your phone sideways</p><small id="rotSub">The game is played in landscape</small></div>
@@ -458,6 +521,14 @@ body.cine #bars i{height:11vh}
         <h2 style="grid-column:1/-1">Sound</h2>
         <label for="vol">Master volume</label><output id="volOut">70%</output>
         <input type="range" id="vol" min="0" max="100" step="1" value="70">
+      </section>
+      <section class="range" id="touchSet">
+        <h2 style="grid-column:1/-1" id="tsH">Touch controls</h2>
+        <label for="btnSize" id="tsSizeL">Button size</label><output id="btnSizeOut">100%</output>
+        <input type="range" id="btnSize" min="0.8" max="1.3" step="0.05" value="1">
+        <label for="btnOp" id="tsOpL">Button opacity</label><output id="btnOpOut">80%</output>
+        <input type="range" id="btnOp" min="0.3" max="1" step="0.05" value="0.8">
+        <div class="row" style="grid-column:1/-1;justify-content:flex-start;gap:8px;margin:4px 0 0"><span id="tsRunL" style="opacity:.75;font-size:13px;align-self:center">Run</span><button class="ghost" id="runJoy">Stick up</button><button class="ghost" id="runSep">Separate button</button></div>
       </section>
       <section>
         <h2 id="setGfxH">Graphics</h2>
@@ -1469,11 +1540,19 @@ function dropLoot(type,x,y,z){const m=type==='flash'?flashMesh():batteryMesh();m
   const o={type,mesh:m,vel:new THREE.Vector3(),rest:true,age:9,light:null};loot.push(o);return o;}
 [[-22.3,0.56,6.5],[-34,0.06,6],[-42.5,TH+0.06,-13],[2,TH+0.06,-14],[-12,0.06,19]].forEach(([x,y,z])=>dropLoot('battery',X(x),y,Z(z)));
 const thrownSpot=new THREE.SpotLight(0xfff1d0,0,20,0.42,0.5,1.2);const thrownT=new THREE.Object3D();scene.add(thrownSpot,thrownT);thrownSpot.target=thrownT;
+const INV_ICO={flash:'<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 3h10v4l-3 4v9a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-9L7 7z"/><path d="M7 7h10M12 13v2"/></g></svg>',battery:'<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21.5 10.5v3M7 10.5v3M10.5 10.5v3"/></g></svg>'};
 function invHTML(){
-  for(let i=0;i<3;i++){const it=INV[i],el=$('slot'+i);el.classList.toggle('sel',i===sel);
-    el.querySelector('.nm').textContent=it?(it.type==='flash'?L('flash'):L('battery')):L('empty');
-    el.querySelector('.bar').hidden=!(it&&it.type==='flash');
-    if(it&&it.type==='flash')el.querySelector('.bar i').style.width=Math.round(charge*100)+'%';}
+  const f=INV.findIndex(x=>x&&x.type==='flash'),low=charge<0.25;
+  let tu=false;try{tu=touchUI;}catch(e){}
+  for(let i=0;i<3;i++){const it=INV[i],el=$('slot'+i),ty=it?it.type:'';el.classList.toggle('sel',i===sel);
+    if(el.dataset.t!==ty){el.dataset.t=ty;el.querySelector('.ic').innerHTML=INV_ICO[ty]||'';}
+    const nm=it?(ty==='flash'?L('flash'):L('battery')):L('empty');el.querySelector('.nm').textContent=nm;el.setAttribute('aria-label',nm);
+    el.querySelector('.bar').hidden=ty!=='flash';
+    el.querySelector('.pct').textContent=ty==='flash'?Math.round(charge*100)+'%':'';
+    if(ty==='flash')el.querySelector('.bar i').style.width=Math.round(charge*100)+'%';
+    el.classList.toggle('low',ty==='flash'&&low);
+    // a battery next to a weak flashlight pulses: tap it to swap the battery in
+    el.classList.toggle('hint',ty==='battery'&&f>=0&&low&&tu);}
 }
 function hasItem(t){return INV.findIndex(x=>x&&x.type===t);}
 function selectSlot(i){sel=i;invHTML();}
@@ -1518,7 +1597,10 @@ function updateInventory(dt,p){
   if(INV[sel]?.type==='flash'||!lit) invHTML();
 }
 
-document.addEventListener('click',e=>{const sl=e.target.closest('.islot');if(sl)selectSlot(+sl.dataset.i);});
+document.addEventListener('click',e=>{const sl=e.target.closest&&e.target.closest('.islot');if(!sl)return;const i=+sl.dataset.i;
+  // on a phone the battery slot is the reload button
+  if(touchUI&&state==='play'&&INV[i]&&INV[i].type==='battery'&&hasItem('flash')>=0){reload();sel=hasItem('flash');invHTML();return;}
+  selectSlot(i);});
 /* ---------- audio ---------- */
 let AC=null,master=null,noiseBuf=null,AMB_BUS=null;
 function initAudio(){
@@ -1932,7 +2014,8 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 let joy={x:0,z:0,id:null,ox:0,oy:0},sprintHeld=false,touchUI=false;
 function showTouch(){if(touchUI)return;touchUI=true;$('touch').hidden=false;$('look').hidden=false;$('sprint').hidden=false;$('viewBtn').hidden=false;$('joyBase').hidden=false;checkRotate();}
-let joyRun=false,joyEdge=0,useIt=null;
+let joyRun=false,joyEdge=0,useIt=null,autoRun=false,LZ={x:0,y:0};
+function rlPos(x,y){const rl=$('runLock'),ty=Math.max(64,y-118);rl.style.left=x+'px';rl.style.top=ty+'px';LZ.x=x;LZ.y=ty;}
 $('useBtn').addEventListener('click',()=>{if(state==='play'&&useIt&&!useIt.taken){const it=useIt;useIt=null;$('useBtn').hidden=true;collect(it);try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}}});
 // phones: the game only runs in landscape; portrait shows a "turn your phone" card and holds the game
 let rotBlock=false;const COARSE=matchMedia('(pointer:coarse)');
@@ -1942,28 +2025,33 @@ try{screen.orientation&&screen.orientation.addEventListener&&screen.orientation.
 function tryLandscape(){if(!COARSE.matches)return;try{const el=document.documentElement,lock=()=>{try{const p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');p&&p.catch&&p.catch(()=>{});}catch(e){}};
   if(!document.fullscreenElement&&el.requestFullscreen){const p=el.requestFullscreen({navigationUI:'hide'});p&&p.then?p.then(lock).catch(()=>{}):lock();}else lock();}catch(e){}}
 $('viewBtn').addEventListener('click',()=>{if(state==='play')view3=!view3;});
-$('lightBtn').addEventListener('click',()=>{if(state==='play')toggleLight();});
+$('lightBtn').addEventListener('click',()=>{if(state!=='play')return;const f=hasItem('flash');if(f<0)return;if(sel!==f){sel=f;invHTML();if(!lightOn){lightOn=true;click();}return;}toggleLight();});
 $('throwBtn').addEventListener('click',()=>throwItem());
 $('reloadBtn').addEventListener('click',()=>{if(state==='play')reload();});
 if(matchMedia('(pointer:coarse)').matches) showTouch();
 checkRotate();
 addEventListener('touchstart',showTouch,{passive:true});
 function joyCentre(){const r=$('joyBase').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
-$('touch').addEventListener('touchstart',e=>{if(joy.id!==null)return;const t=e.changedTouches[0];joy.id=t.identifier;
+$('touch').addEventListener('touchstart',e=>{if(joy.id!==null)return;const t=e.changedTouches[0];joy.id=t.identifier;joy.arm=false;
+  if(autoRun){autoRun=false;try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}}
   // Granny-style fixed stick: a touch near the stick steers from its centre; a touch further away still steers, from where it landed
   const [cx,cy]=joyCentre(),near=Math.hypot(t.clientX-cx,t.clientY-cy)<130;joy.ox=near?cx:t.clientX;joy.oy=near?cy:t.clientY;joy.fixed=near;
-  const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';j.hidden=false;j.classList.toggle('fixed',near);$('joyBase').classList.add('off');},{passive:true});
+  const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';j.hidden=false;j.classList.toggle('fixed',near);$('joyBase').classList.add('off');rlPos(joy.ox,joy.oy);},{passive:true});
 $('touch').addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===joy.id){
   let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const m=Math.hypot(dx,dy),r=56;
   // the base follows the thumb if it slides past the rim, so the stick never "sticks"
-  if(!joy.fixed&&m>r*1.25){const k=(m-r*1.25)/m;joy.ox+=dx*k;joy.oy+=dy*k;dx=t.clientX-joy.ox;dy=t.clientY-joy.oy;const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';}
+  const fwd=dy<0&&Math.abs(dx)<-dy*1.2;
+  if(!joy.fixed&&m>r*1.25&&!fwd){const k=(m-r*1.25)/m;joy.ox+=dx*k;joy.oy+=dy*k;dx=t.clientX-joy.ox;dy=t.clientY-joy.oy;const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';}
   const mm=Math.hypot(dx,dy);let kx=dx,ky=dy;if(mm>r){kx*=r/mm;ky*=r/mm;}
   const a=Math.min(1,mm/r),dz=0.14,v=a<dz?0:Math.pow((a-dz)/(1-dz),1.15);
   joy.x=mm?dx/mm*v:0;joy.z=mm?dy/mm*v:0;$('knob').style.transform=`translate(${kx}px,${ky}px)`;
-  // push the stick all the way (forward-ish) and hold to run
-  if(a>0.97){joyEdge+=1;}else joyEdge=0;joyRun=joyEdge>8;$('joy').classList.toggle('run',joyRun);}e.preventDefault();},{passive:false});
-const endJoy=e=>{for(const t of e.changedTouches)if(t.identifier===joy.id){joy.id=null;joy.x=joy.z=0;joyRun=false;joyEdge=0;$('joy').hidden=true;$('joy').classList.remove('run');$('knob').style.transform='';$('joyBase').classList.remove('off');}};
+  // PUBG-style: push the stick forward past the rim to sprint; slide on up to the lock and let go to keep running
+  const arm=fwd&&(Math.hypot(t.clientX-LZ.x,t.clientY-LZ.y)<52||(t.clientY<LZ.y+12&&Math.abs(t.clientX-LZ.x)<64));
+  if(arm!==joy.arm){joy.arm=arm;$('runLock').classList.toggle('arm',arm);if(arm)try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}}
+  if(a>0.95&&fwd){joyEdge+=1;}else joyEdge=0;joyRun=arm||joyEdge>3;$('joy').classList.toggle('run',joyRun);}e.preventDefault();},{passive:false});
+const endJoy=e=>{for(const t of e.changedTouches)if(t.identifier===joy.id){if(joy.arm&&e.type==='touchend'){autoRun=true;try{navigator.vibrate&&navigator.vibrate([20,40,20]);}catch(_){}}joy.arm=false;$('runLock').classList.remove('arm');joy.id=null;joy.x=joy.z=0;joyRun=false;joyEdge=0;$('joy').hidden=true;$('joy').classList.remove('run');$('knob').style.transform='';$('joyBase').classList.remove('off');}};
 $('touch').addEventListener('touchend',endJoy);$('touch').addEventListener('touchcancel',endJoy);
+document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('.mbtn,#useBtn,#sprint,#viewBtn,.islot');if(b)try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}},{passive:true});
 const sp=$('sprint');
 sp.addEventListener('touchstart',e=>{sprintHeld=true;sp.classList.add('on');e.preventDefault();},{passive:false});
 sp.addEventListener('touchend',()=>{sprintHeld=false;sp.classList.remove('on');});sp.addEventListener('touchcancel',()=>{sprintHeld=false;sp.classList.remove('on');});
@@ -2609,7 +2697,7 @@ const STR={
    tip:'F flashlight · G throw (a lit flashlight lures him away) · R new battery · 1/2/3 slots · batteries lie around the park',
    light:'Light',throw:'Throw',reload:'Battery',run:'Run',view:'View',next:'tap to continue ▸',lock:'Click to look around · Esc releases the mouse',
    titleA:'Escape from ',titleB:'Solonytsivka',play:'Play',settings:'Settings',controls:'Controls',
-   bindHint:'Click a key, then press the new one. Esc cancels. Arrow keys always move. On a phone: the stick bottom-left moves, drag the right half to look around, the hand button picks things up, the View button switches 1st / 3rd person.',
+   bindHint:'Click a key, then press the new one. Esc cancels. Arrow keys always move. On a phone: the stick bottom-left moves, push it up to run and slide on to the lock to keep running. Drag the right half to look around. The hand button picks things up, tap a battery slot to swap the battery, the eye button switches 1st / 3rd person.',
    sens:'Camera sensitivity',sensL:'Mouse and touch turning',sound:'Sound',vol:'Master volume',reset:'Reset to defaults',back:'Back',
    pickSub:'Who are you tonight',pickH:'Choose your character',overSub:'Solonytsivka doesn\'t let go',overH:'Roma found you',
    overP:'You keep everything you\'ve collected. You\'ll wake up back at the car.',retry:'Try again',endSub:'End of chapter one',endH:'You escaped',again:'Play again',
@@ -2623,7 +2711,7 @@ const STR={
    tip:'F ліхтарик · G кинути (увімкнений ліхтарик відволікає його) · R нова батарейка · 1/2/3 слоти · батарейки лежать по парку',
    light:'Світло',throw:'Кинути',reload:'Батарея',run:'Біг',view:'Вид',next:'натисни, щоб продовжити ▸',lock:'Клацни, щоб роззиратися · Esc відпускає мишку',
    titleA:'Escape from ',titleB:'Solonytsivka',play:'Грати',settings:'Налаштування',controls:'Керування',
-   bindHint:'Натисни на клавішу, потім нову. Esc скасовує. Стрілки працюють завжди. На телефоні: джойстик зліва внизу — рух, права половина — огляд, кнопка з рукою — взяти предмет, кнопка «Вид» перемикає 1-шу / 3-тю особу.',
+   bindHint:'Натисни на клавішу, потім нову. Esc скасовує. Стрілки працюють завжди. На телефоні: стік зліва внизу для руху, потягни його вгору, щоб бігти, а далі до замочка, щоб біг зафіксувався. Права половина екрана крутить камеру. Кнопка з рукою бере предмет, тап по слоту з батарейкою міняє батарейку, кнопка з оком перемикає 1-шу / 3-тю особу.',
    sens:'Чутливість камери',sensL:'Поворот мишкою та пальцем',sound:'Звук',vol:'Гучність',reset:'Скинути',back:'Назад',
    pickSub:'Хто ти цієї ночі',pickH:'Обери персонажа',overSub:'Солоницівка не відпускає',overH:'Рома тебе знайшов',
    overP:'Знайдені речі залишаються з тобою. Прокинешся біля машини.',retry:'Ще раз',endSub:'Кінець першого розділу',endH:'Ви втекли',again:'Грати знову',
@@ -2637,13 +2725,13 @@ const STR={
 const L=k=>STR[LANG][k];
 // ---------- how-to-play screen ----------
 var TUT={en:{btn:'How to play',h:'How to play',menu:'Menu',prev:'Back',next:'Next',done:'Got it',of:'of',mouse:'Mouse',steps:[
-   {h:'Moving',rows:[['MOVE','Walk. Arrow keys work too'],['SPRINT','Run. Stamina runs out'],['MOUSE','Look around. Click the game to capture the mouse, Esc releases it'],['CAM','Turn without a mouse'],['VIEW','First or third person']],note:'On a phone: the left half of the screen walks, the right half turns the camera.'},
+   {h:'Moving',rows:[['MOVE','Walk. Arrow keys work too'],['SPRINT','Run. Stamina runs out'],['MOUSE','Look around. Click the game to capture the mouse, Esc releases it'],['CAM','Turn without a mouse'],['VIEW','First or third person']],note:'On a phone: the left half of the screen walks, the right half turns the camera. Push the stick up to run, slide on to the lock to keep running.'},
    {h:'Flashlight',rows:[['LIGHT','Switch the flashlight on and off'],['RELOAD','Put in a fresh battery'],['','The charge drains while it is on. The bar under the slot shows what is left'],['','Spare batteries lie around the park']],note:'Without light the park is almost black. Look after your batteries.'},
    {h:'Inventory and lure',rows:[['SLOTS','Choose a slot'],['THROW','Throw what you are holding'],['','A lit flashlight thrown away draws Roma to it. Use it to break away']],note:'You only have three slots. Think about what to carry.'},
    {h:'Your goal',rows:[['','Find the fuel can, the fuse and the gate key'],['','The marker in the top-left corner shows the next item and how far it is'],['','Bring everything back to the car and get out of Solonytsivka']],note:''},
    {h:'Roma',rows:[['EYES','Two red points in the dark are his eyes'],['','Red edges, a pounding heart: he is close. Run'],['','Sometimes he just stands and watches. Look away, and he is gone'],['','Out of breath, you pant loudly. He hears it and will not fall for a lure'],['','If he catches you, you keep what you found and wake up by the car']],note:'He is not the only thing in the park that moves at night.'}]},
  uk:{btn:'Як грати',h:'Як грати',menu:'Меню',prev:'Назад',next:'Далі',done:'Зрозуміло',of:'з',mouse:'Миша',steps:[
-   {h:'Рух',rows:[['MOVE','Ходити. Стрілки теж працюють'],['SPRINT','Бігти. Витривалість закінчується'],['MOUSE','Оглядатися. Клацни по грі, щоб захопити мишу, Esc відпускає'],['CAM','Повертатися без миші'],['VIEW','Від першої або третьої особи']],note:'На телефоні: ліва половина екрана — ходьба, права — поворот камери.'},
+   {h:'Рух',rows:[['MOVE','Ходити. Стрілки теж працюють'],['SPRINT','Бігти. Витривалість закінчується'],['MOUSE','Оглядатися. Клацни по грі, щоб захопити мишу, Esc відпускає'],['CAM','Повертатися без миші'],['VIEW','Від першої або третьої особи']],note:'На телефоні: ліва половина екрана для ходьби, права для камери. Потягни стік угору, щоб бігти, а до замочка, щоб біг зафіксувався.'},
    {h:'Ліхтарик',rows:[['LIGHT','Увімкнути або вимкнути ліхтарик'],['RELOAD','Вставити нову батарейку'],['','Заряд тане, поки ліхтарик світить. Смужка під слотом показує залишок'],['','Запасні батарейки лежать по парку']],note:'Без світла в парку майже нічого не видно. Бережи батарейки.'},
    {h:'Інвентар і приманка',rows:[['SLOTS','Вибрати слот'],['THROW','Кинути те, що в руці'],['','Кинутий увімкнений ліхтарик приваблює Рому. Так можна відірватися']],note:'Слотів лише три. Думай, що брати.'},
    {h:'Мета',rows:[['','Знайди каністру, запобіжник і ключ від шлагбаума'],['','Позначка вгорі ліворуч показує наступний предмет і відстань до нього'],['','Принеси все до машини й вибирайся з Солоницівки']],note:''},
@@ -2736,6 +2824,7 @@ $('tutPrev').onclick=()=>{if(tutI>0){tutI--;tutRender();}else tutClose();};
 $('tutNext').onclick=()=>{if(tutI<TUT.en.steps.length-1){tutI++;tutRender();}else tutClose();};
 addEventListener('keydown',e=>{if($('tut').hidden)return;if(e.key==='Escape')tutClose();else if(e.key==='ArrowRight')$('tutNext').click();else if(e.key==='ArrowLeft')$('tutPrev').click();});
 function applyLang(){
+  try{const uk=LANG==='uk',T=(id,a,b)=>{const e=$(id);if(e)e.textContent=uk?a:b;};T('tsH','Сенсорне керування','Touch controls');T('tsSizeL','Розмір кнопок','Button size');T('tsOpL','Прозорість кнопок','Button opacity');T('tsRunL','Біг','Run');T('runJoy','Стіком угору','Stick up');T('runSep','Окрема кнопка','Separate button');}catch(e){}
   try{const uk=LANG==='uk';$('setGfxH').textContent=uk?'Графіка':'Graphics';$('gfxSharp').textContent=uk?'Чітка':'Sharp';$('gfxRetro').textContent=uk?'Ретро-пікселі':'Retro pixels';$('gfxCharL').textContent=uk?'Персонажі':'Characters';$('chHD').textContent=uk?'HD-моделі':'HD models';$('chSD').textContent=uk?'SD квадратні':'SD blocky';$('signsBtn').textContent=uk?'Вивіски':'Signs';$('setSignsH').textContent=uk?'Вивіски магазинів':'Shop signs';$('setSignsP').textContent=uk?'Свої картинки на вивісках і набір, яким можна поділитися з друзями.':'Your own pictures on the shop signs, and a set you can share with friends.';}catch(e){}
   try{tutLang();}catch(e){}
   try{lookLang();}catch(e){}
@@ -2766,7 +2855,7 @@ function applyLang(){
 function setLang(l){LANG=l;try{localStorage.setItem('solonytsivka-lang2',l);}catch(e){}applyLang();}
 
 /* ---------- settings ---------- */
-const DEFAULTS={gfx:'sharp',charRig:'hd',keys:{up:'w',down:'s',left:'a',right:'d',sprint:'shift',camL:'q',camR:'e',view:'f5',light:'f',throw:'g',reload:'r'},sens:1,vol:70};
+const DEFAULTS={btnScale:1,btnOp:0.8,runBtn:false,gfx:'sharp',charRig:'hd',keys:{up:'w',down:'s',left:'a',right:'d',sprint:'shift',camL:'q',camR:'e',view:'f5',light:'f',throw:'g',reload:'r'},sens:1,vol:70};
 const ACTIONS=[['up','Move forward'],['down','Move back'],['left','Move left'],['right','Move right'],['sprint','Run'],['camL','Turn camera left'],['camR','Turn camera right'],['view','Switch 1st / 3rd person'],['light','Flashlight on / off'],['throw','Throw selected item'],['reload','Put in a new battery']];
 let SET=JSON.parse(JSON.stringify(DEFAULTS));
 try{const s=JSON.parse(localStorage.getItem('solonytsivka-settings')||'null');if(s&&s.keys)SET={...SET,...s,keys:{...SET.keys,...s.keys}};}catch(e){}
@@ -2787,7 +2876,7 @@ function applySet(){
   $('sens').value=SET.sens; $('sensOut').textContent=(+SET.sens).toFixed(1)+'×';
   $('vol').value=SET.vol; $('volOut').textContent=SET.vol+'%';
   if(master) master.gain.value=SET.vol/100;
-  renderBinds();applyGfx();
+  renderBinds();applyGfx();try{applyTouchSet();}catch(e){}
 }
 // graphics: 'sharp' = full resolution (faces readable), 'retro' = old half-res pixel look
 function applyGfx(){const retro=SET.gfx==='retro';
@@ -2802,6 +2891,14 @@ $('chSD').onclick=()=>{SET.charRig='sd';saveSet();applyGfx();};
 $('gfxSharp').onclick=()=>{SET.gfx='sharp';saveSet();applyGfx();};
 $('gfxRetro').onclick=()=>{SET.gfx='retro';saveSet();applyGfx();};
 applyGfx();
+function applyTouchSet(){const r=document.documentElement.style;r.setProperty('--bs',SET.btnScale);r.setProperty('--bo',SET.btnOp);
+  $('btnSize').value=SET.btnScale;$('btnSizeOut').textContent=Math.round(SET.btnScale*100)+'%';$('btnOp').value=SET.btnOp;$('btnOpOut').textContent=Math.round(SET.btnOp*100)+'%';
+  $('runJoy').style.outline=SET.runBtn?'':'2px solid currentColor';$('runSep').style.outline=SET.runBtn?'2px solid currentColor':'';}
+$('btnSize').oninput=e=>{SET.btnScale=+e.target.value;saveSet();applyTouchSet();};
+$('btnOp').oninput=e=>{SET.btnOp=+e.target.value;saveSet();applyTouchSet();};
+$('runJoy').onclick=()=>{SET.runBtn=false;saveSet();applyTouchSet();};
+$('runSep').onclick=()=>{SET.runBtn=true;saveSet();applyTouchSet();};
+applyTouchSet();
 $('sens').oninput=e=>{SET.sens=+e.target.value;$('sensOut').textContent=SET.sens.toFixed(1)+'×';saveSet();};
 $('vol').oninput=e=>{SET.vol=+e.target.value;$('volOut').textContent=SET.vol+'%';if(master)master.gain.value=SET.vol/100;saveSet();};
 $('resetBtn').onclick=()=>{SET=JSON.parse(JSON.stringify(DEFAULTS));waiting=null;saveSet();applySet();};
@@ -2998,12 +3095,12 @@ function update(dt){
     const K=SET.keys;
     if(keys[K.camL])camYaw+=dt*1.9*SET.sens; if(keys[K.camR])camYaw-=dt*1.9*SET.sens;
     const ix=(keys[K.right]||keys.arrowright?1:0)-(keys[K.left]||keys.arrowleft?1:0)+joy.x;
-    const iz=(keys[K.down]||keys.arrowdown?1:0)-(keys[K.up]||keys.arrowup?1:0)+joy.z;
+    const iz=(keys[K.down]||keys.arrowdown?1:0)-(keys[K.up]||keys.arrowup?1:0)+joy.z-(autoRun?1:0);
     const cy=Math.cos(camYaw),sy=Math.sin(camYaw);
     let vx=ix*cy+iz*sy, vz=-ix*sy+iz*cy;
     const m=Math.hypot(vx,vz); if(m>1){vx/=m;vz/=m;}
     moving=m>0.1;
-    const wantSprint=(keys[K.sprint]||sprintHeld||joyRun)&&moving;
+    const wantSprint=(keys[K.sprint]||sprintHeld||joyRun||autoRun)&&moving;
     if(wantSprint&&!exhausted&&stamina>0){run=true;stamina-=dt*0.22;if(stamina<=0){stamina=0;exhausted=true;}}
     else{stamina=Math.min(1,stamina+dt*0.15);if(exhausted&&stamina>0.3)exhausted=false;}
     const spd=(run?6.4:3.8)*Math.min(1,m);
@@ -3098,8 +3195,25 @@ function update(dt){
   vmFlash.visible=INV[sel]?.type==='flash'; vmBatt.visible=INV[sel]?.type==='battery';
   vm.position.set(0.3+Math.sin(bobPh*0.5)*0.012,-0.3+bobY*0.5-(INV[sel]?0:0.04),-0.5);
   $('inv').hidden=state!=='play';
-  for(const id of ['lightBtn','throwBtn','reloadBtn'])$(id).hidden=!(touchUI&&state==='play');
-  $('joyBase').hidden=!(touchUI&&state==='play');if(!(touchUI&&state==='play')){$('useBtn').hidden=true;useIt=null;}$('sprint').hidden=$('viewBtn').hidden=!(touchUI&&state==='play');
+  {const on=touchUI&&state==='play',f=hasItem('flash'),b=hasItem('battery');
+   $('lightBtn').hidden=!(on&&f>=0);$('lightBtn').classList.toggle('lit',lightOn&&charge>0&&sel===f);
+   $('throwBtn').hidden=!(on&&!!INV[sel]);
+   $('reloadBtn').hidden=!(on&&f>=0&&b>=0&&charge<0.25);
+   hudTick(on);}
+  $('joyBase').hidden=!(touchUI&&state==='play');if(!(touchUI&&state==='play')){$('useBtn').hidden=true;useIt=null;}$('viewBtn').hidden=!(touchUI&&state==='play');$('sprint').hidden=!(touchUI&&state==='play'&&SET.runBtn);
+}
+// adaptive HUD: the run lock shows while steering, during a chase, or while auto-running
+let hudN=0;
+function hudTick(on){
+  if(!on&&autoRun)autoRun=false;
+  const chase=on&&stActive&&dSt<16;document.body.classList.toggle('chase',chase);
+  const rl=$('runLock'),idle=joy.id===null,show=on&&(!idle||chase||autoRun);rl.hidden=!show;
+  if(show&&idle){const [cx,cy]=joyCentre();rlPos(cx,cy);}
+  rl.classList.toggle('locked',autoRun);$('joyBase').classList.toggle('auto',autoRun);
+  const uk=LANG==='uk',tx=autoRun?(uk?'Автобіг · торкнись стіка':'Auto-run · touch the stick'):(chase&&idle?(uk?'Тягни стік угору':'Push the stick up'):'');
+  const rt=rl.querySelector('.rlT');if(rt.textContent!==tx)rt.textContent=tx;
+  const c=collected+'/3';if($('objCnt').textContent!==c)$('objCnt').textContent=c;
+  if(on&&++hudN%12===0)invHTML();
 }
 // ---------- pause menu ----------
 let paused=false,pauseAt=0;
