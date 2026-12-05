@@ -259,6 +259,14 @@ body.cine #bars i{height:11vh}
 #pickHint{font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ash);opacity:.7;margin-top:6px}
 @media (prefers-reduced-motion:reduce){.fog i,#title #faceTitle span,.tmain{animation:none}}
 
+
+/* Granny-style: fixed stick, hand button for pick-ups */
+#joy.fixed{transition:none}
+#useBtn{position:fixed;right:calc(max(20px,env(safe-area-inset-right,0px) + 12px) + 172px);bottom:calc(max(20px,env(safe-area-inset-bottom,0px) + 12px) + 18px);width:76px;height:76px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;color:#1a1208;background:var(--lamp);border:0;box-shadow:0 0 0 0 rgba(233,178,90,.6);animation:usePulse 1.4s infinite;touch-action:none;-webkit-tap-highlight-color:transparent}
+#useBtn svg{width:30px;height:30px}#useBtn .lbl{font:700 9px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1a1208;opacity:1}
+#useBtn .nm{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--bone);background:rgba(8,9,8,.75);padding:4px 9px;border-radius:8px;border:1px solid var(--line)}
+#useBtn:active{transform:scale(.92)}
+@keyframes usePulse{70%{box-shadow:0 0 0 14px rgba(233,178,90,0)}100%{box-shadow:0 0 0 0 rgba(233,178,90,0)}}
 /* ---------- mobile controls v2 ---------- */
 #joyBase{position:fixed;left:calc(max(24px,env(safe-area-inset-left,0px) + 16px) + 62px);bottom:calc(max(22px,env(safe-area-inset-bottom,0px) + 14px) + 62px);width:124px;height:124px;margin:0 0 -62px -62px;border-radius:50%;border:1.5px dashed rgba(230,224,209,.22);background:radial-gradient(circle,rgba(230,224,209,.07),rgba(230,224,209,0) 70%);pointer-events:none;transition:opacity .25s}
 #joyBase::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(230,224,209,.16)}
@@ -300,6 +308,28 @@ body.cine #bars i{height:11vh}
   .tfoot{display:none}
   #pick h1{font-size:28px;margin:0}#pickList{gap:8px}.pick{padding:22px 6px 10px}.pick img{height:clamp(80px,34vh,150px)}#pickHint{display:none}
 }
+
+/* ---------- first-launch look picker: SD lineup on the left, HD on the right ---------- */
+#lookScr{background:#050605;padding:0;display:block}
+#lookCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lkTop{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;pointer-events:none}
+.lkTop h1{margin:4px 0 0;font-size:clamp(26px,4.4vw,48px)}
+.lkSides{position:absolute;inset:0;pointer-events:none;font:600 11px/1 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ash)}
+.lkSides span{position:absolute;transform:translate(-50%,0);white-space:nowrap;padding:6px 10px;border-radius:20px;transition:color .3s,background .3s}
+.lkSides span.on{color:#1a1208;background:var(--lamp)}
+.lkPanel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 32px));display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:rgba(5,6,5,.72);border:1px solid var(--line);border-radius:16px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lkRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lkL{min-width:96px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ash)}
+.lkRow .ghost{min-width:0;padding:9px 14px;font-size:15px}
+.lkRow .ghost.on{border-color:var(--lamp);color:#fff;background:rgba(233,178,90,.16)}
+.lkEnd{justify-content:space-between;margin-top:2px}
+.lkHint{font-size:13px;color:var(--ash);font-style:italic}
+#lkGo{min-width:0;padding:11px 22px}
+#lkToast{position:absolute;left:50%;top:calc(30% - 10px);transform:translate(-50%,8px);opacity:0;pointer-events:none;max-width:min(520px,86vw);text-align:center;font-size:17px;color:var(--bone);background:rgba(5,6,5,.8);border:1px solid var(--line);padding:9px 14px;border-radius:12px;transition:opacity .3s,transform .3s}
+#lkToast.on{opacity:1;transform:translate(-50%,0)}
+#lookCv.retro{image-rendering:pixelated}
+@media (max-height:520px) and (orientation:landscape){.lkTop{top:8px}.lkTop .sub{display:none}.lkTop h1{font-size:22px}.lkPanel{padding:8px 12px;gap:6px;width:min(560px,calc(100% - 32px));flex-direction:row;flex-wrap:wrap;align-items:center}.lkHint{display:none}.lkL{min-width:0}.lkRow .ghost{padding:6px 10px;font-size:13px}#lkGo{padding:8px 16px}.lkEnd{margin:0 0 0 auto}}
+@media (max-width:600px){.lkL{min-width:0;width:100%}}
 </style>
 
 <div id="game"></div>
@@ -338,6 +368,7 @@ body.cine #bars i{height:11vh}
 <div id="touch" hidden></div>
 <div id="look" hidden></div>
 <div id="joyBase" hidden></div>
+<button id="useBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5.5a1.5 1.5 0 0 1 3 0V12M17 11.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.8L8 14.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Take</span><span class="nm"></span></button>
 <div id="joy" hidden><div id="knob"></div></div>
 <button id="sprint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2" fill="currentColor"/><path d="M8 21l3-6 3 2v4M6 12l3-4h5l2 4 3 1M11 15l2-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Run</span></button>
 <button id="viewBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span class="lbl">View</span></button>
@@ -422,7 +453,7 @@ body.cine #bars i{height:11vh}
       <section>
         <h2>Controls</h2>
         <div class="binds" id="binds"></div>
-        <p class="hint" style="text-align:left;margin-top:8px">Click a key, then press the new one. Esc cancels. Arrow keys always move. On a phone: left half moves, right half turns the camera, the View button switches 1st / 3rd person.</p>
+        <p class="hint" style="text-align:left;margin-top:8px">Click a key, then press the new one. Esc cancels. Arrow keys always move. On a phone: the stick bottom-left moves, drag the right half to look around, the hand button picks things up, the View button switches 1st / 3rd person.</p>
       </section>
       <section class="range">
         <h2 style="grid-column:1/-1">Camera sensitivity</h2>
@@ -438,6 +469,7 @@ body.cine #bars i{height:11vh}
         <h2 id="setGfxH">Graphics</h2>
         <div class="row" style="justify-content:flex-start;gap:8px;margin:0"><button class="ghost" id="gfxSharp">Sharp</button><button class="ghost" id="gfxRetro">Retro pixels</button></div>
         <div class="row" style="justify-content:flex-start;gap:8px;margin:10px 0 0"><span id="gfxCharL" style="opacity:.75;font-size:13px;align-self:center">Characters</span><button class="ghost" id="chHD">HD models</button><button class="ghost" id="chSD">SD blocky</button></div>
+        <div class="row" style="justify-content:flex-start;margin:10px 0 0"><button class="ghost" id="lookBtn">Preview live</button></div>
       </section>
       <section>
         <h2 id="setSignsH">Shop signs</h2>
@@ -449,6 +481,18 @@ body.cine #bars i{height:11vh}
         <button id="backBtn">Back</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="screen" id="lookScr" hidden>
+  <canvas id="lookCv"></canvas>
+  <div class="lkTop"><span class="sub" id="lkSub">Before the night starts</span><h1 id="lkH">How should it look?</h1></div>
+  <div class="lkSides"><span id="lkSDt">SD · blocky</span><span id="lkHDt">HD · models</span></div>
+  <div id="lkToast" aria-live="polite"></div>
+  <div class="lkPanel">
+    <div class="lkRow"><span class="lkL" id="lkGfxL">Graphics</span><button class="ghost" id="lkSharp">Sharp</button><button class="ghost" id="lkRetro">Retro pixels</button></div>
+    <div class="lkRow"><span class="lkL" id="lkChL">Characters</span><button class="ghost" id="lkSD">SD blocky</button><button class="ghost" id="lkHD">HD models</button></div>
+    <div class="lkRow lkEnd"><span class="lkHint" id="lkHint">Tap the guys. Some of them have something to say.</span><button id="lkGo" class="play">Continue</button></div>
   </div>
 </div>
 
@@ -1898,7 +1942,8 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 let joy={x:0,z:0,id:null,ox:0,oy:0},sprintHeld=false,touchUI=false;
 function showTouch(){if(touchUI)return;touchUI=true;$('touch').hidden=false;$('look').hidden=false;$('sprint').hidden=false;$('viewBtn').hidden=false;$('joyBase').hidden=false;checkRotate();}
-let joyRun=false,joyEdge=0;
+let joyRun=false,joyEdge=0,useIt=null;
+$('useBtn').addEventListener('click',()=>{if(state==='play'&&useIt&&!useIt.taken){const it=useIt;useIt=null;$('useBtn').hidden=true;collect(it);try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}}});
 // phones: the game only runs in landscape; portrait shows a "turn your phone" card and holds the game
 let rotBlock=false;const COARSE=matchMedia('(pointer:coarse)');
 function checkRotate(){const show=(COARSE.matches||touchUI)&&innerHeight>innerWidth*1.05;rotBlock=show;$('rotate').hidden=!show;if(show){joy.id=null;joy.x=joy.z=0;sprintHeld=false;joyRun=false;$('joy').hidden=true;}}
@@ -1913,12 +1958,15 @@ $('reloadBtn').addEventListener('click',()=>{if(state==='play')reload();});
 if(matchMedia('(pointer:coarse)').matches) showTouch();
 checkRotate();
 addEventListener('touchstart',showTouch,{passive:true});
-$('touch').addEventListener('touchstart',e=>{if(joy.id!==null)return;const t=e.changedTouches[0];joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;
-  const j=$('joy');j.style.left=t.clientX+'px';j.style.top=t.clientY+'px';j.hidden=false;$('joyBase').classList.add('off');},{passive:true});
+function joyCentre(){const r=$('joyBase').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
+$('touch').addEventListener('touchstart',e=>{if(joy.id!==null)return;const t=e.changedTouches[0];joy.id=t.identifier;
+  // Granny-style fixed stick: a touch near the stick steers from its centre; a touch further away still steers, from where it landed
+  const [cx,cy]=joyCentre(),near=Math.hypot(t.clientX-cx,t.clientY-cy)<130;joy.ox=near?cx:t.clientX;joy.oy=near?cy:t.clientY;joy.fixed=near;
+  const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';j.hidden=false;j.classList.toggle('fixed',near);$('joyBase').classList.add('off');},{passive:true});
 $('touch').addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===joy.id){
   let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const m=Math.hypot(dx,dy),r=56;
   // the base follows the thumb if it slides past the rim, so the stick never "sticks"
-  if(m>r*1.25){const k=(m-r*1.25)/m;joy.ox+=dx*k;joy.oy+=dy*k;dx=t.clientX-joy.ox;dy=t.clientY-joy.oy;const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';}
+  if(!joy.fixed&&m>r*1.25){const k=(m-r*1.25)/m;joy.ox+=dx*k;joy.oy+=dy*k;dx=t.clientX-joy.ox;dy=t.clientY-joy.oy;const j=$('joy');j.style.left=joy.ox+'px';j.style.top=joy.oy+'px';}
   const mm=Math.hypot(dx,dy);let kx=dx,ky=dy;if(mm>r){kx*=r/mm;ky*=r/mm;}
   const a=Math.min(1,mm/r),dz=0.14,v=a<dz?0:Math.pow((a-dz)/(1-dz),1.15);
   joy.x=mm?dx/mm*v:0;joy.z=mm?dy/mm*v:0;$('knob').style.transform=`translate(${kx}px,${ky}px)`;
@@ -2490,7 +2538,84 @@ const pickList=$('pickList');
   b.onclick=()=>{ initAudio(); menuMusicStop(); if(AMB_BUS)AMB_BUS.gain.setTargetAtTime(1,AC.currentTime,1.2); setupCast(k); buildScript(); $('pick').hidden=true; intro(); };
   pickList.appendChild(b);
 });
-$('startBtn').onclick=()=>{tryLandscape();$('title').hidden=true;$('pick').hidden=false;setTimeout(()=>{const f=$('pick-andrii');f&&f.focus({preventScroll:true});},60);};
+$('startBtn').onclick=()=>{tryLandscape();$('title').hidden=true;let done=false;try{done=localStorage.getItem('sol_look_done')==='1';}catch(e){}
+  if(!done){lookOpen('pick');return;}$('pick').hidden=false;setTimeout(()=>{const f=$('pick-andrii');f&&f.focus({preventScroll:true});},60);};
+/* ---------- first-launch look picker (also reachable from Settings) ---------- */
+const LK={built:false,on:false,ren:null,sc:null,cam:null,sd:[],hd:[],t:0,last:0,back:'pick',taps:{},shadow:null,bag:null,bagOn:false,eyesT:0};
+const LK_KEYS=['andrii','lyokha','prykhodko','mikha','roma'];
+function lkDetach(g){scene.remove(g);const i=allChars.indexOf(g);if(i>=0)allChars.splice(i,1);LK.sc.add(g);return g;}
+function lkBuild(){if(LK.built)return;LK.built=true;
+  const cv=$('lookCv'),ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});ren.outputEncoding=renderer.outputEncoding;LK.ren=ren;
+  const sc=new THREE.Scene();LK.sc=sc;sc.background=new THREE.Color(0x050605);sc.fog=new THREE.FogExp2(0x050605,0.06);
+  LK.cam=new THREE.PerspectiveCamera(30,1,0.1,80);
+  sc.add(new THREE.HemisphereLight(0x9aaab8,0x221a14,0.85));
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshLambertMaterial({color:0x1c1d1b}));gr.rotation.x=-Math.PI/2;sc.add(gr);
+  const line=new THREE.Mesh(new THREE.PlaneGeometry(0.05,4),new THREE.MeshBasicMaterial({color:0x3a3a30}));line.rotation.x=-Math.PI/2;line.position.set(0,0.01,0.3);sc.add(line);
+  // a street lamp over each group; the chosen side gets the light
+  LK.lamps=[-3.4,3.4].map(x=>{const L=new THREE.SpotLight(0xffd59a,1.6,14,0.62,0.55,1.4);L.position.set(x,6.2,2.2);L.target.position.set(x,0,0);sc.add(L,L.target);return L;});
+  const fill=new THREE.DirectionalLight(0xb8c8ff,0.45);fill.position.set(0,3,8);sc.add(fill);
+  LK_KEYS.forEach((k,i)=>{const x=-5.4+i*1.0;const a=lkDetach(makeChar(k,{box:true}));a.position.set(x,0,0);a.userData.lkKey=k;a.userData.lkSide='sd';LK.sd.push(a);
+    const b=lkDetach(makeGLBChar(k,{}));b.position.set(1.4+i*1.0,0,0);b.userData.lkKey=k;b.userData.lkSide='hd';LK.hd.push(b);});
+  // a figure in the fog behind them that only shows up sometimes
+  const sh=lkDetach(makeGLBChar('roma',{h:1.95}));sh.position.set(0.2,0,-4.2);sh.visible=false;LK.shadow=sh;const shl=new THREE.PointLight(0xff2a1a,0,5,2);shl.position.set(0.2,1.6,-3.2);sc.add(shl);LK.shl=shl;
+  const bag=lkDetach(makeGLBChar('mikha_bag',{}));bag.visible=false;LK.bag=bag;
+  cv.addEventListener('pointerdown',lkTap);addEventListener('resize',()=>{if(LK.on)lkSize();});}
+function lkSize(){const w=innerWidth,h=innerHeight,retro=SET.gfx==='retro';LK.ren.setPixelRatio(retro?0.5:Math.min(window.devicePixelRatio||1,1.5));LK.ren.setSize(w,h,false);
+  $('lookCv').classList.toggle('retro',retro);const asp=w/h;LK.cam.aspect=asp;const half=6.0,dist=Math.max(7.5,half/(Math.tan(15*Math.PI/180)*asp)+1.0),short=h<520;
+  LK.cam.position.set(0,1.45,dist);LK.cam.lookAt(0,short?0.55:0.75,0);LK.cam.updateProjectionMatrix();}
+function lkSync(){const sd=SET.charRig==='sd',retro=SET.gfx==='retro';
+  $('lkSD').classList.toggle('on',sd);$('lkHD').classList.toggle('on',!sd);$('lkSharp').classList.toggle('on',!retro);$('lkRetro').classList.toggle('on',retro);
+  $('lkSDt').classList.toggle('on',sd);$('lkHDt').classList.toggle('on',!sd);if(LK.built)lkSize();}
+function lkToast(t){const e=$('lkToast');e.textContent=t;e.classList.add('on');clearTimeout(LK.tt);LK.tt=setTimeout(()=>e.classList.remove('on'),2600);}
+function lkVoice(k){try{if(AC&&AC.state==='suspended')AC.resume();voLoad();const ks=Object.keys(VO).filter(v=>v.startsWith(k+'_')&&!/breath/.test(v));if(!ks.length)return false;
+  const v=ks[Math.floor(Math.random()*ks.length)];if(voBuf[v]){voPlay(v,false);return true;}setTimeout(()=>{if(voBuf[v])voPlay(v,false);},600);return true;}catch(e){return false;}}
+const LK_LINES={uk:{andrii:'…',lyokha:'Ну і де ми?',prykhodko:'Тут хтось є.',mikha:'Навігатор пише «Солоницівка».',roma:'Я знаю, куди нам.',bag:'Міха, ти чого?…',shadow:'Хто це там стоїть?',eyes:'Ти теж це бачив?',all:'Всі п’ятеро. Поки що.'},
+  en:{andrii:'…',lyokha:'So where are we?',prykhodko:'Someone’s here.',mikha:'The GPS says "Solonytsivka".',roma:'I know the way.',bag:'Mikha, what are you…',shadow:'Who’s standing back there?',eyes:'Did you see that too?',all:'All five of us. For now.'}};
+function lkLine(k){return (LK_LINES[LANG]||LK_LINES.en)[k];}
+function lkTap(e){const r=$('lookCv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
+  for(const g of [...LK.sd,...LK.hd,LK.bag]){if(!g.visible)continue;const v=g.position.clone();v.y=1.0;v.project(LK.cam);const sx=(v.x+1)/2*r.width,sy=(1-v.y)/2*r.height;
+    const d=Math.abs(sx-x)+Math.max(0,Math.abs(sy-y)-r.height*0.14)*0.5;if(d<bd){bd=d;best=g;}}
+  if(!best||bd>r.width*0.05){LK.miss=(LK.miss||0)+1;if(LK.miss>=4){LK.miss=0;lkShadow();}return;}
+  const u=best.userData,k=u.lkKey||'mikha';u.lkJump=0.0001;
+  LK.taps[k]=(LK.taps[k]||0)+1;
+  if(k==='roma'){try{if(AC&&voBuf.roma_laugh===undefined)voLoad();if(AC&&voBuf.roma_laugh){const sN=AC.createBufferSource();sN.buffer=voBuf.roma_laugh;const g=AC.createGain();g.gain.value=0.6;sN.connect(g);g.connect(master);sN.start();}}catch(err){}
+    lkToast(lkLine('roma'));if(LK.taps.roma%3===0){LK.eyesT=2.2;lkToast(lkLine('eyes'));}return;}
+  if(k==='mikha'&&u.lkSide==='hd'&&LK.taps.mikha>=3&&!LK.bagOn){LK.bagOn=true;const m=LK.hd[3];LK.bag.position.copy(m.position);m.visible=false;LK.bag.visible=true;lkToast(lkLine('bag'));
+    setTimeout(()=>{LK.bag.visible=false;m.visible=true;LK.bagOn=false;LK.taps.mikha=0;},2600);return;}
+  if(best===LK.bag)return;
+  lkVoice(k);lkToast(lkLine(k));
+  const all=LK_KEYS.every(q=>LK.taps[q]);if(all&&!LK.allSaid){LK.allSaid=true;setTimeout(()=>lkToast(lkLine('all')),2700);}}
+function lkShadow(){const sh=LK.shadow;if(!sh||sh.visible)return;sh.visible=true;sh.userData.lkT=0;lkToast(lkLine('shadow'));}
+function lkLoop(now){if(!LK.on)return;requestAnimationFrame(lkLoop);const dt=Math.min(0.05,(now-(LK.last||now))/1000);LK.last=now;LK.t+=dt;
+  const sd=SET.charRig==='sd';LK.lamps[0].intensity+=((sd?2.6:0.55)-LK.lamps[0].intensity)*Math.min(1,dt*5);LK.lamps[1].intensity+=((sd?0.55:2.6)-LK.lamps[1].intensity)*Math.min(1,dt*5);
+  // side labels sit under each group's feet
+  for(const [id,x] of [['lkSDt',-3.4],['lkHDt',3.4]]){const v=new THREE.Vector3(x,-0.12,0.4).project(LK.cam),el=$(id);el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';}
+  [...LK.sd,...LK.hd,LK.bag].forEach((g,i)=>{const u=g.userData;if(!g.visible)return;try{animHuman(g,0,dt);}catch(e){}
+    if(u.lkJump){u.lkJump+=dt;const q=u.lkJump/0.55;g.position.y=q<1?Math.sin(q*Math.PI)*0.28:0;if(u.arms&&u.arms[1])u.arms[1].rotation.z=q<1?(u.arms[1].isBone?-1:1)*Math.sin(q*Math.PI)*2.2:0;if(q>=1)u.lkJump=0;}
+    // they all glance at the camera now and then
+    if(u.head&&!u.posed){const ph=Math.sin(LK.t*0.5+i*1.7);u.head.rotation.y=ph>0.82?(ph-0.82)*2.4*(g.position.x>0?-1:1):0;}});
+  // HD Roma: every so often his head turns to you and stays a little too long
+  const R=LK.hd[4];if(R&&R.userData.head){const c=(LK.t%14);const want=c>9&&c<12.5?0.0:null;if(want!==null){R.userData.head.rotation.y=0;R.userData.head.rotation.x=-0.08;}}
+  // red eyes egg
+  if(LK.eyesT>0){LK.eyesT-=dt;if(!LK.redDone){LK.redDone=true;try{paintRedEyes(LK.hd[4]);}catch(e){}}}
+  else if(LK.redDone){LK.redDone=false;LK.hd[4].traverse(o=>{const E=o.userData&&o.userData.eyeMaps;if(!E)return;const v=E.plain,M=o.material;M.map=v[0];M.emissiveMap=v[1];M.emissive.setHex(v[2]);M.needsUpdate=true;});}
+  if(LK.shadow&&LK.shadow.visible){const u=LK.shadow.userData;u.lkT+=dt;LK.shl.intensity=u.lkT<0.15||u.lkT>2.2?0:0.9+Math.random()*0.4;if(u.lkT>2.4){LK.shadow.visible=false;LK.shl.intensity=0;}}
+  LK.ren.render(LK.sc,LK.cam);}
+function lookOpen(back){lkBuild();LK.back=back||'pick';LK.on=true;LK.last=0;$('lookScr').hidden=false;lkSync();lkSize();requestAnimationFrame(lkLoop);}
+function lookClose(){LK.on=false;$('lookScr').hidden=true;try{localStorage.setItem('sol_look_done','1');}catch(e){}
+  if(LK.back==='settings')$('settings').hidden=false;else{$('pick').hidden=false;setTimeout(()=>{const f=$('pick-andrii');f&&f.focus({preventScroll:true});},60);}}
+$('lkSharp').onclick=()=>{SET.gfx='sharp';saveSet();applyGfx();lkSync();};
+$('lkRetro').onclick=()=>{SET.gfx='retro';saveSet();applyGfx();lkSync();};
+$('lkSD').onclick=()=>{SET.charRig='sd';saveSet();applyGfx();lkSync();};
+$('lkHD').onclick=()=>{SET.charRig='hd';saveSet();applyGfx();lkSync();};
+$('lkGo').onclick=lookClose;
+$('lookBtn').onclick=()=>{$('settings').hidden=true;lookOpen('settings');};
+function lookLang(){const uk=LANG==='uk',t=(id,a,b)=>{const e=$(id);if(e)e.textContent=uk?a:b;};
+  t('lkSub','Перш ніж почнеться ніч','Before the night starts');t('lkH','Як має виглядати гра?','How should it look?');
+  t('lkSDt','SD · квадратні','SD · blocky');t('lkHDt','HD · моделі','HD · models');t('lkGfxL','Графіка','Graphics');t('lkChL','Персонажі','Characters');
+  t('lkSharp','Чітка','Sharp');t('lkRetro','Ретро-пікселі','Retro pixels');t('lkSD','SD квадратні','SD blocky');t('lkHD','HD-моделі','HD models');
+  t('lkHint','Потицяй у хлопців. Дехто має що сказати.','Tap the guys. Some of them have something to say.');t('lkGo','Далі','Continue');t('lookBtn','Подивитись наживо','Preview live');}
+
 $('setLink').onclick=()=>$('gearBtn').click();
 addEventListener('keydown',e=>{if($('pick').hidden)return;const i='1234'.indexOf(e.key);if(i>=0){const b=pickList.children[i];b&&b.click();}});
 document.querySelectorAll('.langBtn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
@@ -2509,7 +2634,7 @@ const STR={
    tip:'F flashlight · G throw (a lit flashlight lures him away) · R new battery · 1/2/3 slots · batteries lie around the park',
    light:'Light',throw:'Throw',reload:'Battery',run:'Run',view:'View',next:'tap to continue ▸',lock:'Click to look around · Esc releases the mouse',
    titleA:'Escape from ',titleB:'Solonytsivka',play:'Play',settings:'Settings',controls:'Controls',
-   bindHint:'Click a key, then press the new one. Esc cancels. Arrow keys always move. On a phone: left half moves, right half turns the camera, the View button switches 1st / 3rd person.',
+   bindHint:'Click a key, then press the new one. Esc cancels. Arrow keys always move. On a phone: the stick bottom-left moves, drag the right half to look around, the hand button picks things up, the View button switches 1st / 3rd person.',
    sens:'Camera sensitivity',sensL:'Mouse and touch turning',sound:'Sound',vol:'Master volume',reset:'Reset to defaults',back:'Back',
    pickSub:'Who are you tonight',pickH:'Choose your character',overSub:'Solonytsivka doesn\'t let go',overH:'Roma found you',
    overP:'You keep everything you\'ve collected. You\'ll wake up back at the car.',retry:'Try again',endSub:'End of chapter one',endH:'You escaped',again:'Play again',
@@ -2523,7 +2648,7 @@ const STR={
    tip:'F ліхтарик · G кинути (увімкнений ліхтарик відволікає його) · R нова батарейка · 1/2/3 слоти · батарейки лежать по парку',
    light:'Світло',throw:'Кинути',reload:'Батарея',run:'Біг',view:'Вид',next:'натисни, щоб продовжити ▸',lock:'Клацни, щоб роззиратися · Esc відпускає мишку',
    titleA:'Escape from ',titleB:'Solonytsivka',play:'Грати',settings:'Налаштування',controls:'Керування',
-   bindHint:'Натисни на клавішу, потім нову. Esc скасовує. Стрілки працюють завжди. На телефоні: ліва половина — рух, права — камера, кнопка «Вид» перемикає 1-шу / 3-тю особу.',
+   bindHint:'Натисни на клавішу, потім нову. Esc скасовує. Стрілки працюють завжди. На телефоні: джойстик зліва внизу — рух, права половина — огляд, кнопка з рукою — взяти предмет, кнопка «Вид» перемикає 1-шу / 3-тю особу.',
    sens:'Чутливість камери',sensL:'Поворот мишкою та пальцем',sound:'Звук',vol:'Гучність',reset:'Скинути',back:'Назад',
    pickSub:'Хто ти цієї ночі',pickH:'Обери персонажа',overSub:'Солоницівка не відпускає',overH:'Рома тебе знайшов',
    overP:'Знайдені речі залишаються з тобою. Прокинешся біля машини.',retry:'Ще раз',endSub:'Кінець першого розділу',endH:'Ви втекли',again:'Грати знову',
@@ -2638,6 +2763,7 @@ addEventListener('keydown',e=>{if($('tut').hidden)return;if(e.key==='Escape')tut
 function applyLang(){
   try{const uk=LANG==='uk';$('setGfxH').textContent=uk?'Графіка':'Graphics';$('gfxSharp').textContent=uk?'Чітка':'Sharp';$('gfxRetro').textContent=uk?'Ретро-пікселі':'Retro pixels';$('gfxCharL').textContent=uk?'Персонажі':'Characters';$('chHD').textContent=uk?'HD-моделі':'HD models';$('chSD').textContent=uk?'SD квадратні':'SD blocky';$('signsBtn').textContent=uk?'Вивіски':'Signs';$('setSignsH').textContent=uk?'Вивіски магазинів':'Shop signs';$('setSignsP').textContent=uk?'Свої картинки на вивісках і набір, яким можна поділитися з друзями.':'Your own pictures on the shop signs, and a set you can share with friends.';}catch(e){}
   try{tutLang();}catch(e){}
+  try{lookLang();}catch(e){}
   try{pauseLang();}catch(e){}
   document.documentElement.lang=LANG;
   {const uk=LANG==='uk';$('rotTxt').textContent=uk?'Поверни телефон горизонтально':'Turn your phone sideways';$('rotSub').textContent=uk?'Грати можна тільки в альбомному режимі':'The game is played in landscape';}
@@ -2913,7 +3039,9 @@ function update(dt){
     bobY+=((real>0.5?Math.sin(bobPh)*0.045*(run?1.5:1):0)-bobY)*Math.min(1,dt*10);
     if(view3){if(real>0.5)hero.rotation.y=lerpA(hero.rotation.y,Math.atan2(vx,vz),Math.min(1,dt*10));animHuman(hero,real,dt);}
 
-    for(const it of items) if(!it.taken&&Math.hypot(it.x-p.x,it.z-p.z)<1.4){collect(it);break;}
+    if(!touchUI){for(const it of items) if(!it.taken&&Math.hypot(it.x-p.x,it.z-p.z)<1.4){collect(it);break;}}
+    else{let near=null;for(const it of items) if(!it.taken&&Math.hypot(it.x-p.x,it.z-p.z)<1.9){near=it;break;}
+      if(near!==useIt){useIt=near;const b=$('useBtn');b.hidden=!near;if(near){b.querySelector('.nm').textContent=L(near.id)||near.name;b.querySelector('.lbl').textContent=LANG==='uk'?'Взяти':'Take';try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}}}}
 
     invul=Math.max(0,invul-dt);
     if(stActive){
@@ -2996,7 +3124,7 @@ function update(dt){
   vm.position.set(0.3+Math.sin(bobPh*0.5)*0.012,-0.3+bobY*0.5-(INV[sel]?0:0.04),-0.5);
   $('inv').hidden=state!=='play';
   for(const id of ['lightBtn','throwBtn','reloadBtn'])$(id).hidden=!(touchUI&&state==='play');
-  $('joyBase').hidden=!(touchUI&&state==='play');$('sprint').hidden=$('viewBtn').hidden=!(touchUI&&state==='play');
+  $('joyBase').hidden=!(touchUI&&state==='play');if(!(touchUI&&state==='play')){$('useBtn').hidden=true;useIt=null;}$('sprint').hidden=$('viewBtn').hidden=!(touchUI&&state==='play');
 }
 // ---------- pause menu ----------
 let paused=false,pauseAt=0;
