@@ -1,0 +1,10 @@
+{
+  "name": "Escape from Solonytsivka",
+  "short_name": "Solonytsivka",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#030403",
+  "theme_color": "#030403"
+}
