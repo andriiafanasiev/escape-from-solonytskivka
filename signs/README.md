@@ -14,4 +14,3 @@
 | tech.jpg | Техноофіс |
 | silver.jpg | Срібло України |
 | sezon.jpg, sezon_side.jpg, sezon_window.jpg | Сезон, бічна табличка та вікно |
-| market_wall.jpg | Плакат на стіні АТБ |
