@@ -6,11 +6,33 @@
 <style>html,body{margin:0;padding:0;height:100%;background:#030403;overflow:hidden}[hidden]{display:none!important}*,*::before,*::after{box-sizing:border-box}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
+<title>Escape from Solonytsivka: хорор у браузері</title>
+<meta name="description" content="Хорор-гра в браузері. Одна ніч у Солоницівці, п’ятеро друзів і хтось, хто вже чекає. Без встановлення, на комп’ютері й телефоні.">
+<link rel="canonical" href="https://escape-from-solonytskivka.vercel.app/">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Escape from Solonytsivka">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://escape-from-solonytskivka.vercel.app/">
+<meta property="og:title" content="Escape from Solonytsivka">
+<meta property="og:description" content="Хорор-гра в браузері. Одна ніч у Солоницівці, п’ятеро друзів і хтось, хто вже чекає. Без встановлення, на комп’ютері й телефоні.">
+<meta property="og:image" content="https://escape-from-solonytskivka.vercel.app/og.jpg">
+<meta property="og:image:secure_url" content="https://escape-from-solonytskivka.vercel.app/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Рома з червоними очима поруч із назвою гри Escape from Solonytsivka">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Escape from Solonytsivka">
+<meta name="twitter:description" content="Хорор-гра в браузері. Одна ніч у Солоницівці, п’ятеро друзів і хтось, хто вже чекає. Без встановлення, на комп’ютері й телефоні.">
+<meta name="twitter:image" content="https://escape-from-solonytskivka.vercel.app/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
 </head>
 <body>
-<title>Escape from Solonytsivka</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: full-screen low-res 3D canvas; menus are one rounded frame (sketch) with a gear in the corner; HUD and dialog in Redaction 50. Single dark world by design. */
@@ -677,7 +699,7 @@ const mat=c=>matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}))
 const B=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
 
 /* ---------- textures (procedural, Slobozhanshchyna village look) ---------- */
-function ctex(w,h,draw,nearest=true){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);
+function ctex(w,h,draw,nearest=true,readBack=false){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',readBack?{willReadFrequently:true}:undefined);draw(x,w,h);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(nearest)t.magFilter=THREE.NearestFilter;return t;}
 const rgb=(r,g,b)=>`rgb(${r|0},${g|0},${b|0})`;
 function speckle(x,w,h,n,a){for(let i=0;i<n;i++){const v=R()*255;x.fillStyle=`rgba(${v},${v},${v},${a})`;x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2);}}
@@ -1067,31 +1089,8 @@ road(5.5,12.5,-62,26);                       // main road (N–S), downhill part
  for(const [y,r] of [[1,2.05],[3.5,1.55],[6,1.05]]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.04,4,20),frm);ring.rotation.x=Math.PI/2;ring.position.set(TX,y,TZ);add(ring);}
  const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.4,0),new THREE.MeshBasicMaterial({color:0x9a2020}));star.position.set(TX,10.5,TZ);add(star);
  colliders.push({cx:TX,cz:TZ,rad:2.15,fix:1,x0:TX-2.15,x1:TX+2.15,z0:TZ-2.15,z1:TZ+2.15});}
-// ---------- war memorial south of the New Year tree: obelisk on a granite base, name plates, flowers ----------
-{const MX=X(-46.8),MZ=Z(1.5)+12.5,add=o=>{o.userData.fix=1;scene.add(o);return o;},at=(o,x,y,z)=>{o.position.set(x,y,z);return add(o);};
- const gran=mat(0x3c3d40),granL=mat(0x6d6e70),conc=mat(0xb9b6ae);
- const plateT=ctex(256,128,(x,w,h)=>{x.fillStyle='#2b2c2f';x.fillRect(0,0,w,h);x.strokeStyle='#8f8a7c';x.lineWidth=2;x.strokeRect(6,6,w-12,h-12);
-   x.fillStyle='#b9b09a';x.font='bold 15px serif';x.textAlign='center';x.fillText('ВІЧНА ПАМ\u2019ЯТЬ',w/2,26);
-   for(let r=0;r<7;r++)for(let c=0;c<3;c++){const len=34+R()*28;x.fillRect(22+c*76,40+r*11,len,3);}});
- const tile=flat(9,7,tileTex(4,3),MX,0.016,MZ);tile.userData.fix=1;
- at(B(5.2,0.18,3.6,gran),MX,0.09,MZ+0.4);
- at(B(1.9,0.9,1.9,gran),MX,0.63,MZ+0.4);
- const ob=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.62,6.2,4,1),conc);ob.rotation.y=Math.PI/4;ob.position.set(MX,1.08+3.1,MZ+0.4);add(ob);
- const tipM=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.55,4),granL);tipM.rotation.y=Math.PI/4;tipM.position.set(MX,1.08+6.2+0.27,MZ+0.4);add(tipM);
- // two slanted name plates either side, facing the path
- for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.1,0.12),[gran,gran,gran,gran,TM(plateT),gran]);
-   p.position.set(MX+s*2.05,0.62,MZ-0.55);p.rotation.set(-0.28,s*0.18,0);add(p);}
- // wreath and carnations at the foot of the pedestal
- const wr=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.09,6,16),mat(0x1f3a22));wr.position.set(MX,0.55,MZ-0.56);wr.rotation.x=-0.25;add(wr);
- for(let i=0;i<9;i++){const a=i/9*Math.PI*2,f=new THREE.Mesh(new THREE.SphereGeometry(0.045,5,4),mat(i%3?0x9e1414:0xd8c8b0));f.position.set(MX+Math.cos(a)*0.34,0.55+Math.sin(a)*0.33,MZ-0.6);add(f);}
- for(let i=0;i<7;i++){const st=B(0.015,0.42,0.015,mat(0x2e5a2a));st.position.set(MX-0.5+i*0.17,0.39,MZ-0.85);st.rotation.z=(i-3)*0.06;add(st);
-   const f=new THREE.Mesh(new THREE.SphereGeometry(0.05,5,4),mat(0xa31515));f.position.set(MX-0.5+i*0.17+(i-3)*0.012,0.62,MZ-0.85);add(f);}
- // a newer granite stele with a small plaque, to the side
- const ste=at(B(1.1,1.8,0.22,gran),MX+3.9,0.9+0.18,MZ+1.4);ste.rotation.y=-0.35;
- const pq=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.45),TM(plateT));pq.position.set(MX+3.9-0.04,1.2,MZ+1.4-0.115);pq.rotation.y=Math.PI-0.35;add(pq);
- colliders.push({fix:1,x0:MX-2.7,x1:MX+2.7,z0:MZ-1.5,z1:MZ+2.3},{fix:1,x0:MX+3.2,x1:MX+4.6,z0:MZ+1,z1:MZ+1.8});}
 // ---------- stage ----------
-{const g=new THREE.Group();g.position.set(-56,0,3);
+{const g=new THREE.Group();g.position.set(-56,0,16);
  const cm=TM(plasterTex([170,166,156]));
  const plat=TB(9,1.2,14,cm,2);plat.position.set(1,0.6,0);g.add(plat);
  const back=TB(0.4,6,15,cm,2);back.position.set(-3.6,3,0);g.add(back);
@@ -1100,7 +1099,7 @@ road(5.5,12.5,-62,26);                       // main road (N–S), downhill part
  const blueFascia=TM(profTex([38,60,131]));const fr=TB(9.8,0.8,0.3,blueFascia,2);fr.position.set(1,6.0,7.55);g.add(fr);const fr2=fr.clone();fr2.position.z=-7.55;g.add(fr2);
  const fr3=TB(0.3,0.8,15,blueFascia,2);fr3.position.set(5.65,6.0,0);g.add(fr3);
  for(let i=0;i<4;i++){const s=B(1.6,0.3+i*0.3,1.6,cm);s.position.set(6.3-i*0.4,(0.3+i*0.3)/2,6.2);}
- scene.add(g);col(-60,-51,-4,10);}
+ scene.add(g);col(-60,-51,9,23);}
 
 // ---------- east of the main road ----------
 // (laid out from the satellite view) "1994" = No.2a stands end-on to the road; the street in front of the market carries on east along its north side;
@@ -1449,7 +1448,7 @@ function house(x,z,ry,o={}){const w=o.w||8,d=o.d||6.5,h=o.h||3,rh=o.rh||2.2,g=ne
  const pw=X(-39),ps=Z(21.45);
  flat(pw+146,ps+3.05,dirtGrassTex(15,7),(pw-146)/2,0.0108,(ps-3.05)/2);
  const fadeT=(horiz)=>{const src=dirtGrassTex(1,1).image,t=ctex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.drawImage(src,0,0,w,h);const im=x.getImageData(0,0,w,h),d=im.data;
-   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const g=horiz?i/w:1-j/h,a=Math.max(0,Math.min(1,g*1.5-0.15+(Math.sin(i*0.37+j*0.11)+Math.sin((horiz?j:i)*0.21))*0.16+(Math.random()-.5)*0.3));d[(j*w+i)*4+3]=a*a*(3-2*a)*255;}x.putImageData(im,0,0);});return t;};
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const g=horiz?i/w:1-j/h,a=Math.max(0,Math.min(1,g*1.5-0.15+(Math.sin(i*0.37+j*0.11)+Math.sin((horiz?j:i)*0.21))*0.16+(Math.random()-.5)*0.3));d[(j*w+i)*4+3]=a*a*(3-2*a)*255;}x.putImageData(im,0,0);},true,true);return t;};
  {const t=fadeT(false);t.repeat.set(149/6,1);const m=new THREE.Mesh(new THREE.PlaneGeometry(149,2.72),new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(-71.5,0.0106,ps+1.36);scene.add(m);}
  {const t=fadeT(true);t.repeat.set(1,40/6);const m=new THREE.Mesh(new THREE.PlaneGeometry(3,ps+3.05),new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(-147.5,0.0106,(ps-3.05)/2);scene.add(m);}
 }
