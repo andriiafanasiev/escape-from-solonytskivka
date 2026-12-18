@@ -951,14 +951,15 @@ road(5.5,12.5,-62,26);                       // main road (N–S), downhill part
  for(const z of [-33.5,-27.5]){const w=B(0.08,1.2,1.5,mat(0x14181c));w.position.set(3.05,TH+1.5,z);scene.add(w);for(let k=0;k<5;k++){const br=B(0.1,1.2,0.04,mat(0x5a2a22));br.position.set(3.08,TH+1.5,z-0.6+k*0.3);scene.add(br);}}
  const nb=TB(14,3.6,6,TM(plasterTex([214,208,196])),2);nb.position.set(10,1.8,-66);scene.add(nb);const ns=new THREE.Mesh(new THREE.PlaneGeometry(6,0.9),reg('north_shop',sgn('ПРОДУКТИ','#b3201c','#ffffff')));ns.position.set(10,3.0,-62.96);scene.add(ns);}
 {const g=new THREE.Group();g.userData.fix=1;g.position.set(-18,TH,-23);g.scale.x=42/44;   // ground-floor shop strip, front at z=-21, walkway to the stairs in front
- const W2=70,beige=TM(plasterTex([214,200,170])),tileM=TM(brickTex([170,150,130],[140,120,100]));
- const body=TB(W2,3.4,4,beige,4);body.position.set(-13,1.7,0);g.add(body);
- const plinth=TB(W2+0.05,0.8,4.05,tileM,1);plinth.position.set(-13,0.4,0);g.add(plinth);
+ const W2=76,beige=TM(plasterTex([214,200,170])),tileM=TM(brickTex([170,150,130],[140,120,100]));
+ const body=TB(W2,3.4,4,beige,4);body.position.set(-16,1.7,0);g.add(body);
+ const plinth=TB(W2+0.05,0.8,4.05,tileM,1);plinth.position.set(-16,0.4,0);g.add(plinth);
  const shop=(x0,x1,frame,signM,glassCol)=>{const w=x1-x0,cx=(x0+x1)/2;
    const fr=B(w-0.1,3.1,0.12,mat(frame));fr.position.set(cx,1.55,2.04);g.add(fr);
    const gm=glassCol?new THREE.MeshBasicMaterial({color:glassCol}):mat(0x14181c);
    const gl=B(w-0.6,2.1,0.14,gm);gl.position.set(cx,1.25,2.06);g.add(gl);
    if(signM){const s=new THREE.Mesh(new THREE.PlaneGeometry(w-0.3,0.75),signM);s.position.set(cx,3.05,2.14);g.add(s);}return gm;};
+ const nLeft=g.children.length;
  // left part: the shops stand apart along the block, with plain wall between them; sezon stays next to the market
  const aw=B(3.12,0.28,1.1,mat(0x6a6e72));aw.position.set(-44.4,3.59,2.48);g.add(aw);
  shop(-46,-42.8,0x8a8d90,reg('exchange',sgn('ОБМІН ВАЛЮТ','#f2c21c','#1d3f8a')),null);
@@ -995,6 +996,8 @@ road(5.5,12.5,-62,26);                       // main road (N–S), downhill part
  }
  const blueDoor=B(1.06,2.52,0.12,mat(0x15548b));blueDoor.position.set(-6.62,1.26,2.18);g.add(blueDoor);
  const pane=B(0.82,1.54,0.04,mat(0x101921));pane.position.set(-6.62,1.63,2.26);g.add(pane);
+ // the whole left row sits 6 m further from the market, Sezon included
+ for(let i=nLeft;i<g.children.length;i++)g.children[i].position.x-=6;
  // centre: the 24h market (x -6 … 12 local)
  const blueM=TM(profTex([30,70,150]));
  const fas=TB(20,1.6,0.3,blueM,1.2);fas.position.set(3,4.1,1.6);fas.rotation.x=-0.5;g.add(fas);
@@ -1037,7 +1040,7 @@ road(5.5,12.5,-62,26);                       // main road (N–S), downhill part
  const yl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.2),TM(plasterTex([226,206,120])));yl.position.set(12.5,1.6,2.02);g.add(yl);
  const bd=B(1.1,2.2,0.08,mat(0x2a6ac8));bd.position.set(12.5,1.1,2.06);g.add(bd);
  const ns=reg('pawnshop',sgn('ЛОМБАРД','#c8202a','#ffffff','bold 60px Arial, sans-serif'));shop(14.4,18.4,0x15181c,ns,null);
- scene.add(g);col(-64,3,-25,-21,1);
+ scene.add(g);col(-70,3,-25,-21,1);
 
 }
 // ---------- park below the market (path, benches, swing, sandbox) ----------
