@@ -2539,6 +2539,8 @@ function caught(){
   const yaw=d>.001?Math.atan2(hp.x-sp.x,hp.z-sp.z):stalker.rotation.y;
   Object.assign(D,{t:0,yaw,dist:d,startYaw:camYaw,startPitch:camPitch,third:view3,
     prevAura:aura.intensity,events:{},pose:[],laugh:null});
+  // was he in front of you or did he come from behind? (your view against the line from him to you)
+  {const df=Math.atan2(Math.sin(camYaw-yaw),Math.cos(camYaw-yaw));D.back=Math.abs(df)>1.75;D.side=Math.sign(Math.atan2(Math.sin(yaw-camYaw),Math.cos(yaw-camYaw)))||1;}
   // Snapshot both the running pose and the rig's rest transforms for a clean retry.
   for(const bone of [u.body,u.knife,u.head,u.spine,u.chest,...u.arms,...u.legs,...(u.elbows||[]),...(u.knees||[]),...(u.hands||[]),...(u.feet||[])]){
     if(bone)D.pose.push([bone,bone.rotation.clone()]);
@@ -2558,16 +2560,24 @@ function catchHit(i){const D=death;D.shake=1;D.flash=1;
   if(!c){c=document.createElement('canvas');c.id='bloodFx';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:multiply';
     $('hit').before(c);}
   const W=c.width=c.width||Math.round(innerWidth/2),H=c.height=c.height||Math.round(innerHeight/2),x=c.getContext('2d');
-  const n=3+i*2;
+  // every blow covers more of the lens: more and bigger splats, closer to the centre, plus a spray and runs
+  const n=4+i*6,sc=W/640,grow=1+i*.45,edgeP=Math.max(.15,.75-i*.15);
+  const blob=(cx,cy,r)=>{const g=x.createRadialGradient(cx,cy,r*.1,cx,cy,r);g.addColorStop(0,'rgba(70,0,0,.95)');g.addColorStop(.6,'rgba(115,4,4,.82)');g.addColorStop(1,'rgba(140,10,10,0)');
+    x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,r,r*(.6+Math.random()*.5),Math.random()*3,0,Math.PI*2);x.fill();};
   for(let k=0;k<n;k++){
-    const edge=Math.random()<.7,ang=Math.random()*Math.PI*2,rr=edge?.42+Math.random()*.2:Math.random()*.35;
-    const cx=W*(.5+Math.cos(ang)*rr),cy=H*(.5+Math.sin(ang)*rr*.9),r=(8+Math.random()*26)*(W/640)*(1+i*.18);
-    const g=x.createRadialGradient(cx,cy,r*.1,cx,cy,r);g.addColorStop(0,'rgba(70,0,0,.95)');g.addColorStop(.6,'rgba(115,4,4,.8)');g.addColorStop(1,'rgba(140,10,10,0)');
-    x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,r,r*(.6+Math.random()*.5),Math.random()*3,0,Math.PI*2);x.fill();
-    for(let d=0;d<6;d++){const a=Math.random()*Math.PI*2,dd=r*(1+Math.random()*1.4),rs=1+Math.random()*r*.18;
+    const edge=Math.random()<edgeP,ang=Math.random()*Math.PI*2,rr=edge?.42+Math.random()*.2:Math.random()*(.3+.05*i);
+    const cx=W*(.5+Math.cos(ang)*rr),cy=H*(.5+Math.sin(ang)*rr*.9),r=(8+Math.random()*26)*sc*grow;
+    blob(cx,cy,r);
+    for(let d=0;d<6+i*2;d++){const a=Math.random()*Math.PI*2,dd=r*(1+Math.random()*1.6),rs=1+Math.random()*r*.18;
       x.fillStyle='rgba(95,0,0,.85)';x.beginPath();x.arc(cx+Math.cos(a)*dd,cy+Math.sin(a)*dd,rs,0,Math.PI*2);x.fill();}
-    if(Math.random()<.5){x.fillStyle='rgba(90,0,0,.8)';x.fillRect(cx-r*.08,cy,r*.16,r*(1.2+Math.random()*2));}
+    if(Math.random()<.4+.1*i){x.fillStyle='rgba(90,0,0,.8)';x.fillRect(cx-r*.08,cy,r*.16,r*(1.2+Math.random()*(2+i)));}
   }
+  // a spray thrown across the lens from one side, wider each time
+  const sa=Math.random()*Math.PI*2,sx=W*(.5+Math.cos(sa)*.55),sy=H*(.5+Math.sin(sa)*.55);
+  for(let k=0;k<30+i*25;k++){const a=sa+Math.PI+(Math.random()-.5)*(.9+.15*i),dd=Math.random()*W*(.35+.12*i),rs=(1+Math.random()*(3+i*1.5))*sc;
+    x.fillStyle=`rgba(${80+Math.random()*40|0},0,0,${.6+Math.random()*.35})`;x.beginPath();x.arc(sx+Math.cos(a)*dd,sy+Math.sin(a)*dd,rs,0,Math.PI*2);x.fill();}
+  // from the third blow on, big wet patches start to close in from the edges
+  if(i>=2)for(let k=0;k<i*2;k++){const a=Math.random()*Math.PI*2;blob(W*(.5+Math.cos(a)*.5),H*(.5+Math.sin(a)*.5),(55+Math.random()*45)*sc*(i-1)*.45);}
 }
 function catchFxClear(){const c=$('bloodFx');if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);c.style.opacity=0;}renderer.domElement.style.filter='';death.shake=death.flash=0;}
 function resetCatch(){
@@ -2704,6 +2714,19 @@ function catchCamera(){
   const jx=(Math.sin(t*91)+Math.sin(t*57+2))*.5*j,jy=(Math.sin(t*79+1)+Math.sin(t*43))*.5*j;
   camera.position.set(hp.x-Math.sin(D.yaw)*.054*hold,hp.y+height-.04*j,hp.z-Math.cos(D.yaw)*.054*hold);
   camera.rotation.set(pitch+.07*jy-.05*j,turn+-.13*(S(.14,.33)-S(.33,.64))+.15*kick+.06*jx,roll+.05*jx);
+  if(D.back){
+    // from behind: the head is yanked back, you glance over your shoulder, the blade drives you forward onto your face,
+    // then you roll over and see him kneeling above you
+    const yank=S(.02,.22)-S(.5,1.05),look=S(.82,1.28)-S(D.impact-.06,D.impact+.12);
+    const lurch=S(D.impact-.02,D.impact+.12)-S(D.impact+.12,D.impact+.55),over=S(D.ground+.18,D.ground+.7),down=f*(1-over);
+    const hB=1.62+.05*yank-.07*lurch-1.39*f*f+.069*bounce;
+    const glance=D.startYaw+D.side*2.55*look,tB=lerpA(glance,D.yaw,over);
+    const pB=(D.startPitch*(1-S(0,.3))+.38*yank+.12*look-.34*lurch-1.0*down)*(1-over)+(gaze-.04*bounce)*over;
+    const rB=.12*yank-.2*lurch+.32*down-.94*over+.064*bounce;
+    const fd=.12*lurch+.28*down;
+    camera.position.set(hp.x-Math.sin(D.startYaw)*fd,hp.y+hB-.04*j,hp.z-Math.cos(D.startYaw)*fd);
+    camera.rotation.set(pB+.07*jy-.05*j,tB+.06*jx,rB+.05*jx);
+  }
   flash.position.set(.12,-.17,-.05);flash.intensity=.27-.22*f;
   aura.position.set(0,.17,.21);aura.intensity=.17-.09*f;
 }
